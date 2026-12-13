@@ -1,9 +1,9 @@
 {
   "id": "pocket-codex",
   "name": "Pocket Codex",
-  "version": "2026.8.14",
+  "version": "2026.12.13",
   "minAppVersion": "1.7.2",
-  "description": "Embeds Claude Code, Codex, Grok, and other coding agents in your vault, with mobile remote mode over Tailscale.",
+  "description": "Community fork with mobile Codex settings and local selection review in a remote chat.",
   "author": "Kazys Varnelis",
   "authorUrl": "https://github.com/kvarnelis",
   "isDesktopOnly": false

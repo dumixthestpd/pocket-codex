@@ -43,6 +43,7 @@ import type { DaemonPairingResult, DaemonStartResult, DaemonSupervisor } from '.
 import { isLocalDaemonHostEnabled, setLocalDaemonHostEnabled } from './desktop/localDaemonSettings';
 import { registerFileMenu } from './features/chat/fileMenu';
 import { PocketCodexView } from './features/chat/PocketCodexView';
+import { captureSelection, prepareReview } from './features/chat/SelectionReview';
 import { MobileDock } from './features/chat/ui/mobileDock';
 import { type InlineEditContext, InlineEditModal } from './features/inline-edit/ui/InlineEditModal';
 import { PocketCodexSettingTab } from './features/settings/PocketCodexSettings';
@@ -221,6 +222,43 @@ export default class PocketCodexPlugin extends Plugin {
             const copied = await this.getView()?.copyLastInteraction();
             if (copied) new Notice('Copied!');
           })();
+        },
+      });
+
+      this.addCommand({
+        id: 'review-selection-in-chat',
+        name: 'Review selection in chat',
+        editorCallback: async (_editor: Editor, ctx) => {
+          const view = ctx instanceof MarkdownView
+            ? ctx : this.app.workspace.getActiveViewOfType(MarkdownView);
+          const snapshot = view && captureSelection(view);
+          if (!view || !snapshot) {
+            new Notice('Select text in a Markdown note first.');
+            return;
+          }
+          await this.activateView();
+          const chat = this.getView();
+          const tab = chat?.getActiveTab();
+          if (!chat || !tab) {
+            new Notice('Open a chat tab and try again.');
+            return;
+          }
+          prepareReview(tab.state, {
+            snapshot, view,
+            active: () => chat.getActiveTab() === tab,
+            append: prompt => {
+              const composer = tab.dom.inputEl;
+              const draft = composer.value;
+              if (draft.includes('<proposal-')) {
+                new Notice('Finish or clear the current review first.');
+                return false;
+              }
+              composer.value = '';
+              if (chat.appendToActiveInput(prompt + draft)) return true;
+              composer.value = draft;
+              return false;
+            },
+          });
         },
       });
 

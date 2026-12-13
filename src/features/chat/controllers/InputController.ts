@@ -42,6 +42,7 @@ import { InlineExitPlanMode } from '../rendering/InlineExitPlanMode';
 import { InlinePlanApproval,type PlanApprovalDecision } from '../rendering/InlinePlanApproval';
 import type { MessageRenderer } from '../rendering/MessageRenderer';
 import { setToolIcon, updateToolCallResult } from '../rendering/ToolCallRenderer';
+import { finishReview } from '../SelectionReview';
 import type { SubagentManager } from '../services/SubagentManager';
 import type { ChatState } from '../state/ChatState';
 import type { QueuedMessage } from '../state/types';
@@ -544,6 +545,7 @@ export class InputController {
 
         await streamController.finalizeCurrentThinkingBlock(finalAssistantMsg);
         await streamController.finalizeCurrentTextBlock(finalAssistantMsg);
+        if (!didCancelThisTurn) finishReview(state, content, finalAssistantMsg.content);
         this.deps.getSubagentManager().resetStreamingState();
 
         // Auto-hide completed todo panel on response end

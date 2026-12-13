@@ -16,6 +16,8 @@ import { renderEnvironmentSettingsSection } from '../../shared/settings/Environm
 import { formatContextLimit, parseContextLimit, parseEnvironmentVariables } from '../../utils/env';
 import type { FeatureHost } from '../FeatureHost';
 import { buildNavMappingText, parseNavMappings } from './keyboardNavigation';
+import { renderMobileCodexSettings } from './MobileCodexSettings';
+import { renderReviewPreferences } from './ReviewPreferences';
 
 type SettingsTabId = string;
 type ObsidianHotkey = { modifiers: string[]; key: string };
@@ -156,6 +158,11 @@ export class PocketCodexSettingTab extends PluginSettingTab {
         return;
       }
       content.empty();
+      if (Platform.isMobile && providerId === 'codex') {
+        renderMobileCodexSettings(content, this.plugin);
+        renderReviewPreferences(content, this.plugin);
+        return;
+      }
       content.createDiv({
         cls: 'pocket-codex-settings-provider-loading',
         text: `Loading ${ProviderRegistry.getProviderDisplayName(providerId)} settings...`,
@@ -342,7 +349,7 @@ export class PocketCodexSettingTab extends PluginSettingTab {
 
       const daemonNotice = container.createDiv({ cls: 'pocket-codex-sp-settings-desc' });
       const daemonDesc = daemonNotice.createEl('p', { cls: 'setting-item-description' });
-      daemonDesc.appendText("Pocket Codex on mobile connects to Pocket Codex running on your Mac over Tailscale. Sign in to Tailscale on both devices, then on the Mac open Pocket Codex settings and choose Pair iPhone or iPad. The URL can sync through Obsidian Sync; no token is needed. ");
+      daemonDesc.appendText("Connect to your paired Mac on a trusted private network. Use its private WebSocket URL, then open a chat. A new device needs an open pairing window on the Mac. ");
       daemonDesc.createEl('a', { text: 'Install Tailscale', href: 'https://tailscale.com/download' });
 
       let remoteDaemonConfig: { url: string } | null = null;

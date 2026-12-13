@@ -1,3 +1,23 @@
+# Pocket Codex with mobile review
+
+Community fork of [Pocket Codex](https://github.com/kvarnelis/pocket-codex) based on its 2026.8.14 release. This build keeps the upstream plugin ID and remote protocol. Use a single distribution at a time. Keep your current plugin files and settings backed up before switching sources in BRAT.
+
+## Review a selection on a mobile device
+
+1. Install the [latest release](https://github.com/dumixthestpd/pocket-codex/releases/latest) via BRAT using `dumixthestpd/pocket-codex`. Keep the paired desktop daemon running on your trusted private network.
+2. In Pocket Codex settings choose Codex, enter a model ID supported by your host and select **Save model**. Start a new chat and check the model. Existing chats keep their original provider.
+3. Select text in a Markdown note. Run **Pocket Codex: Review selection in chat** from the command palette or mobile toolbar. The draft includes the note path and live selection. Add your instructions at the end and send. The normal chat context settings still apply.
+4. To check a paper, include a Zotero item or PDF link and a page number. The host needs access to the library and an appropriate reader. Ask the agent to state what it could verify. No library credentials travel with the model preference.
+5. Stay in the same chat. A correctly formatted proposal opens a local preview. Edit the proposed text and **Accept**, **Reject**, or enter feedback and tap **Request changes** to prepare a follow-up in the same chat. Only Accept applies the local replacement. A changed or closed note requires a fresh selection. Interrupted or unformatted replies stay in chat.
+
+The review prompt asks the agent to avoid file writes. Normal agent tools remain subject to the host permissions. Avoid simultaneous edits to the host copy. Review targets live only for the current session. The separate upstream Inline edit command still requires its desktop runtime.
+
+## Sync
+
+The plugin uses the current editor buffer for the replacement. Your existing sync service can replicate the resulting note. In mobile Codex settings, Export writes only the saved model ID and a format version to `PocketCodexModel.json` in the vault root. After Remotely Save transfers this file, choose Import on another device. Import enables Codex with normal permissions. Set up the private daemon connection on each device. The export omits credentials, URL, device identity, CLI paths and chat history. Avoid syncing hidden plugin folders wholesale.
+
+## Upstream documentation
+
 # Pocket Codex
 
 ![GitHub release](https://img.shields.io/github/v/release/kvarnelis/pocket-codex)

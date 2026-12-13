@@ -276,3 +276,16 @@
 .pocket-codex-inline-preview-actions button.pocket-codex-inline-preview-action.accept:hover {
   background: var(--interactive-accent-hover);
 }
+
+.pocket-codex-selection-review > div:not(.modal-button-container) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: var(--size-4-3);
+  background: var(--background-secondary);
+}
+
+.pocket-codex-selection-review textarea {
+  width: 100%;
+  font: inherit;
+  resize: vertical;
+}
