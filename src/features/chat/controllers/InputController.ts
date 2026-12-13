@@ -1015,6 +1015,7 @@ export class InputController {
       }
       if (!accepted) {
         this.restoreQueuedMessageAfterSteerFailure(queuedMessage);
+        new Notice('Codex did not accept the update for this turn. Your message was kept.');
         return;
       }
 

@@ -1,7 +1,7 @@
 {
   "id": "pocket-codex",
   "name": "Pocket Codex",
-  "version": "2026.12.17",
+  "version": "2026.12.18",
   "minAppVersion": "1.7.2",
   "description": "Community fork with mobile Codex settings and local selection review in a remote chat.",
   "author": "Kazys Varnelis",

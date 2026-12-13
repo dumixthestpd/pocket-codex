@@ -208,6 +208,9 @@ export class RemoteChatRuntime implements ChatRuntime {
     }
 
     const queue = new AsyncEventQueue();
+    // The daemon restarts its event sequence for each runtime.query. Reset
+    // before sending since events can arrive before the RPC acknowledgement.
+    this.lastEventSeq = 0;
     this.activeQueue = queue;
     this.queryActive = true;
 
