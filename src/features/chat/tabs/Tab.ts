@@ -535,9 +535,11 @@ export function createTab(options: TabCreateOptions): TabData {
   const restoredDraftModel = typeof options.draftModel === 'string'
     ? options.draftModel.trim()
     : '';
+  const restoreDraft = restoredDraftModel
+    && ProviderRegistry.isEnabled(getProviderForModel(restoredDraftModel, plugin.settings), plugin.settings);
   const draftModel = isBound
     ? null
-    : (restoredDraftModel || resolveBlankTabModel(plugin, options.defaultProviderId));
+    : (restoreDraft ? restoredDraftModel : resolveBlankTabModel(plugin, options.defaultProviderId));
   const initialProviderId = conversation?.providerId
     ?? (draftModel
       ? getEnabledProviderForModel(draftModel, plugin.settings)

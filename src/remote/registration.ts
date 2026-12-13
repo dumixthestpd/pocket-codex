@@ -7,6 +7,7 @@
  */
 
 
+import { getProviderConfig, setProviderConfig } from '../core/providers/providerConfig';
 import { ProviderRegistry } from '../core/providers/ProviderRegistry';
 import { ProviderWorkspaceRegistry } from '../core/providers/ProviderWorkspaceRegistry';
 import type {
@@ -243,6 +244,7 @@ interface RemoteProviderSpec {
   chatUIConfig: ProviderChatUIConfig;
   settingsReconciler: ProviderSettingsReconciler;
   isEnabled: (settings: Record<string, unknown>) => boolean;
+  setEnabled?: (settings: Record<string, unknown>, enabled: boolean) => void;
   environmentKeyPatterns?: RegExp[];
 }
 
@@ -261,7 +263,19 @@ const REMOTE_PROVIDER_SPECS: RemoteProviderSpec[] = [
     capabilities: CLAUDE_PROVIDER_CAPABILITIES,
     chatUIConfig: claudeChatUIConfig,
     settingsReconciler: claudeSettingsReconciler,
-    isEnabled: () => true,
+    isEnabled: settings => {
+      if (!getCodexProviderSettings(settings).enabled) return true;
+      const preference = getProviderConfig(settings, 'claude').mobileEnabled;
+      return typeof preference === 'boolean' ? preference : settings.settingsProvider !== 'codex';
+    },
+    setEnabled: (settings, enabled) => {
+      if (!enabled && !getCodexProviderSettings(settings).enabled) {
+        throw new Error('Enable Codex before disabling Claude.');
+      }
+      setProviderConfig(settings, 'claude', {
+        ...getProviderConfig(settings, 'claude'), mobileEnabled: enabled,
+      });
+    },
     environmentKeyPatterns: [/^ANTHROPIC_/i, /^CLAUDE_/i],
   },
   {
@@ -301,6 +315,7 @@ export function registerRemoteProviders(plugin: PocketCodexPlugin): void {
       displayName: spec.displayName,
       blankTabOrder: spec.blankTabOrder,
       isEnabled: spec.isEnabled,
+      setEnabled: spec.setEnabled,
       capabilities: spec.capabilities,
       environmentKeyPatterns: spec.environmentKeyPatterns,
       chatUIConfig: spec.chatUIConfig,

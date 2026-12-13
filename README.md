@@ -2,6 +2,12 @@
 
 Community fork of [Pocket Codex](https://github.com/kvarnelis/pocket-codex) based on its 2026.8.14 release. This build keeps the upstream plugin ID and remote protocol. Use a single distribution at a time. Keep your current plugin files and settings backed up before switching sources in BRAT.
 
+## Mobile provider selection
+
+On mobile, **General → Configure Codex** and the **Claude** tab open the same controls as **Codex**. Enable Codex and save a model to switch the active blank chat. **Enable Claude** restores Claude in the model picker. Turn it off to hide Claude from new chats. An existing Claude thread keeps its history and provider. Tap **+** for a new Codex chat. The paired daemon from the previous release remains compatible.
+
+Fork builds use a numeric patch counter for BRAT updates. The third component is a revision, not a calendar day.
+
 ## Review a selection on a mobile device
 
 1. Install the [latest release](https://github.com/dumixthestpd/pocket-codex/releases/latest) via BRAT using `dumixthestpd/pocket-codex`. Keep the paired desktop daemon running on your trusted private network.

@@ -84,6 +84,16 @@ export function configureMobileCodex(
   settings.permissionMode = 'normal';
 }
 
+export function refreshMobileChats(plugin: FeatureHost): void {
+  for (const view of plugin.getAllViews()) {
+    const tab = view.getActiveTab();
+    if (!Platform.isDesktopApp && tab?.lifecycleState === 'blank' && !tab.conversationId && !tab.state.isStreaming) {
+      tab.draftModel = plugin.settings.model;
+    }
+    view.refreshModelSelector();
+  }
+}
+
 export function renderMobileCodexSettings(container: HTMLElement, plugin: FeatureHost): void {
   const settings = plugin.settings;
   const codex = getCodexConfig(settings);
@@ -91,6 +101,15 @@ export function renderMobileCodexSettings(container: HTMLElement, plugin: Featur
   let model = getInitialModel(settings);
   let effort = settings.savedProviderEffort?.codex ?? '';
   let enableToggle: ToggleComponent | null = null;
+  let claudeToggle: ToggleComponent | null = null;
+  const refreshProviders = () => {
+    claudeToggle?.setValue(ProviderRegistry.isEnabled('claude', plugin.settings));
+    refreshMobileChats(plugin);
+    const active = plugin.getView()?.getActiveTab();
+    if (active?.conversationId && active.providerId !== 'codex' && plugin.settings.settingsProvider === 'codex') {
+      new Notice('Existing chats keep their provider. Tap + for a new Codex chat.');
+    }
+  };
   let picker: DropdownComponent;
   let levels: DropdownComponent;
   let manual: TextComponent;
@@ -166,7 +185,7 @@ export function renderMobileCodexSettings(container: HTMLElement, plugin: Featur
         configureMobileCodex(current, model, effort);
       }).then(() => {
         enableToggle?.setValue(true);
-        plugin.getAllViews().forEach(view => view.refreshModelSelector());
+        refreshProviders();
         new Notice('Codex model saved.');
       }).catch(error => {
         new Notice(error instanceof Error ? error.message : 'Could not save Codex settings.');
@@ -204,11 +223,35 @@ export function renderMobileCodexSettings(container: HTMLElement, plugin: Featur
               );
             }
           });
-          plugin.getAllViews().forEach(view => view.refreshModelSelector());
+          refreshProviders();
         } catch (error) {
-          toggle.setValue(codexEnabled);
+          toggle.setValue(getCodexConfig(plugin.settings).enabled === true);
           new Notice(error instanceof Error ? error.message : 'Could not save Codex settings.');
         }
       });
     });
+
+  if (!Platform.isDesktopApp) {
+    new Setting(container)
+      .setName('Enable Claude')
+      .setDesc('Show Claude in new chats. Turn off for Codex only. Existing chats keep their provider.')
+      .addToggle(toggle => {
+        claudeToggle = toggle;
+        toggle.setValue(ProviderRegistry.isEnabled('claude', plugin.settings)).onChange(async enabled => {
+          try {
+            await plugin.mutateSettings(current => {
+              ProviderRegistry.setEnabled('claude', current, enabled);
+              if (!enabled) {
+                current.settingsProvider = 'codex';
+                ProviderSettingsCoordinator.projectProviderState(current, 'codex');
+              }
+            });
+            refreshProviders();
+          } catch (error) {
+            toggle.setValue(ProviderRegistry.isEnabled('claude', plugin.settings));
+            new Notice(error instanceof Error ? error.message : 'Could not update Claude.');
+          }
+        });
+      });
+  }
 }

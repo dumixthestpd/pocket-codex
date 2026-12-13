@@ -29,6 +29,21 @@ describe('mobile Codex settings', () => {
     expect(settings.permissionMode).toBe('normal');
   });
 
+  it('defaults to Codex alone and lets users restore Claude without losing their settings', () => {
+    const settings = settingsFixture();
+    expect(ProviderRegistry.isEnabled('claude', settings)).toBe(true);
+    configureMobileCodex(settings, 'gpt-test');
+    expect(ProviderRegistry.getEnabledProviderIds(settings)).toEqual(['codex']);
+    ProviderRegistry.setEnabled('claude', settings, true);
+    expect(ProviderRegistry.isEnabled('claude', settings)).toBe(true);
+    configureMobileCodex(settings, 'gpt-other');
+    expect(ProviderRegistry.isEnabled('claude', settings)).toBe(true);
+    ProviderRegistry.setEnabled('claude', settings, false);
+    expect(ProviderRegistry.isEnabled('claude', settings)).toBe(false);
+    settings.providerConfigs.codex!.enabled = false;
+    expect(ProviderRegistry.isEnabled('claude', settings)).toBe(true);
+  });
+
   it('uses an already discovered model without adding a custom model', () => {
     const settings = settingsFixture();
     settings.providerConfigs.codex!.discoveredModels = [{

@@ -156,6 +156,10 @@ export class PocketCodexSettingTab extends PluginSettingTab {
     };
 
     const renderProviderTab = async (providerId: ProviderId): Promise<void> => {
+      if (!Platform.isDesktopApp && providerId === 'claude') {
+        tabButtons.get('codex')?.click();
+        return;
+      }
       if (renderedProviderTabs.has(providerId)) {
         return;
       }
@@ -266,6 +270,10 @@ export class PocketCodexSettingTab extends PluginSettingTab {
     const shortcut = general.createEl('button', { text: 'Configure Codex' });
     const portable = general.createDiv();
     shortcut.addEventListener('click', () => {
+      if (!Platform.isDesktopApp && tabButtons.has('codex')) {
+        tabButtons.get('codex')?.click();
+        return;
+      }
       showCodexControls(portable);
     });
     this.renderGeneralTab(general);
