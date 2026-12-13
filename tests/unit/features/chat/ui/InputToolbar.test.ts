@@ -3,6 +3,7 @@ import {
   TEST_CODEX_MODEL_LABEL,
 } from '@test/helpers/codexModels';
 import { createMockEl } from '@test/helpers/mockElement';
+import { Platform } from 'obsidian';
 
 import type { UsageInfo } from '@/core/types';
 import {
@@ -18,6 +19,7 @@ import {
 } from '@/features/chat/ui/InputToolbar';
 
 jest.mock('obsidian', () => ({
+  Platform: { isDesktopApp: true },
   Notice: jest.fn(),
   setIcon: jest.fn(),
 }));
@@ -519,6 +521,20 @@ describe('ThinkingBudgetSelector', () => {
     it('should hide budget selector for Claude models', () => {
       const budget = parentEl.querySelector('.pocket-codex-thinking-budget');
       expect(budget?.style?.display).toBe('none');
+    });
+
+    it('uses a tap-friendly native effort picker on mobile', () => {
+      Object.assign(Platform, { isDesktopApp: false });
+      try {
+        selector.updateDisplay();
+        const select = parentEl.querySelector('.pocket-codex-mobile-effort');
+        expect(select.value).toBe('high');
+        select.value = 'low';
+        select.dispatchEvent('change');
+        expect(callbacks.onEffortLevelChange).toHaveBeenCalledWith('low');
+      } finally {
+        Object.assign(Platform, { isDesktopApp: true });
+      }
     });
 
     it('should display current effort level for Claude models', () => {

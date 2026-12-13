@@ -1560,6 +1560,7 @@ export function initializeTabControllers(
       autoResizeTextarea(dom.inputEl);
     },
     getAuxiliaryModel: () => getTabSelectedModel(tab, plugin),
+    getReasoningEffort: () => getTabSettingsSnapshot(tab, plugin).effortLevel,
     getAgentService: () => tab.service,
     getSubagentManager: () => services.subagentManager,
     getTabProviderId: () => getTabProviderId(tab, plugin),

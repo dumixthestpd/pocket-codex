@@ -1,7 +1,7 @@
 import { DEFAULT_POCKET_CODEX_SETTINGS } from '@/app/settings/defaultSettings';
 import { ProviderRegistry } from '@/core/providers/ProviderRegistry';
 import type { PocketCodexSettings } from '@/core/types';
-import { configureMobileCodex } from '@/features/settings/MobileCodexSettings';
+import { configureMobileCodex, storeRemoteModels } from '@/features/settings/MobileCodexSettings';
 import { registerRemoteProviders } from '@/remote/registration';
 
 function settingsFixture(): PocketCodexSettings {
@@ -54,6 +54,29 @@ describe('mobile Codex settings', () => {
     const before = structuredClone(settings);
 
     expect(() => configureMobileCodex(settings, '  ')).toThrow('Enter a Codex model ID');
+    expect(settings).toEqual(before);
+  });
+});
+
+describe('paired model list and effort', () => {
+  it('stores the chosen effort and uses the native model options', () => {
+    const settings = settingsFixture();
+    storeRemoteModels(settings, [{
+      model: 'gpt-test', displayName: 'Test', isDefault: true, defaultReasoningEffort: 'medium',
+      supportedReasoningEfforts: [{ value: 'medium' }, { value: 'high' }],
+    }]);
+    configureMobileCodex(settings, 'gpt-test', 'high');
+    expect(settings.effortLevel).toBe('high');
+    expect(settings.savedProviderEffort.codex).toBe('high');
+    expect(settings.providerConfigs.codex!.discoveredModels).toHaveLength(1);
+    expect(() => configureMobileCodex(settings, 'gpt-test', 'low')).toThrow();
+    expect(settings.effortLevel).toBe('high');
+  });
+
+  it('preserves cached models when the host returns bad data', () => {
+    const settings = settingsFixture();
+    const before = structuredClone(settings);
+    expect(() => storeRemoteModels(settings, [])).toThrow();
     expect(settings).toEqual(before);
   });
 });

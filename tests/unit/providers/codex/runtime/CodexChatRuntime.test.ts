@@ -594,6 +594,19 @@ describe('CodexChatRuntime', () => {
   });
 
   describe('query - new thread', () => {
+    it('uses the remote turn reasoning effort over the host default', async () => {
+      await collectChunks(runtime.query(createTurn('think carefully'), undefined, {
+        reasoningEffort: 'high',
+      }));
+
+      expect(findCall('turn/start')[1]).toMatchObject({
+        effort: 'high',
+        collaborationMode: expect.objectContaining({
+          settings: expect.objectContaining({ reasoning_effort: 'high' }),
+        }),
+      });
+    });
+
     it('sends thread/start and streams text', async () => {
       const chunks = await collectChunks(runtime.query(createTurn('hi')));
 

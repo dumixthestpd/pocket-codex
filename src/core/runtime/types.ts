@@ -63,6 +63,7 @@ export interface PreparedChatTurn {
 
 export interface ChatRuntimeQueryOptions {
   allowedTools?: string[];
+  reasoningEffort?: string;
   model?: string;
   mcpMentions?: Set<string>;
   enabledMcpServers?: Set<string>;

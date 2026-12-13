@@ -1,4 +1,4 @@
-import { Notice, setIcon } from 'obsidian';
+import { Notice, Platform, setIcon } from 'obsidian';
 import type * as osType from 'os';
 import type * as pathType from 'path';
 
@@ -311,6 +311,25 @@ export class ThinkingBudgetSelector {
     const model = settings.model;
     const options = uiConfig.getReasoningOptions(model, settings);
     const currentInfo = options.find(e => e.value === currentEffort);
+
+    if (Platform?.isDesktopApp === false) {
+      const picker = this.effortGearsEl.createEl('select', {
+        cls: 'pocket-codex-mobile-effort',
+        attr: { 'aria-label': 'Reasoning effort' },
+      });
+      for (const option of options) {
+        picker.createEl('option', { text: option.label, attr: { value: option.value } });
+      }
+      picker.value = currentInfo?.value ?? options[0]?.value ?? '';
+      picker.addEventListener('change', () => {
+        const value = picker.value;
+        runToolbarAction(async () => {
+          await this.callbacks.onEffortLevelChange(value);
+          this.updateDisplay();
+        }, 'Failed to change effort level');
+      });
+      return;
+    }
 
     const currentEl = this.effortGearsEl.createDiv({ cls: 'pocket-codex-thinking-current' });
     currentEl.setText(currentInfo?.label || options[0]?.label || 'High');

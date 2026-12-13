@@ -16,6 +16,11 @@ jest.mock('obsidian', () => ({
     setName(name: string) { mockLabels.push(name); return this; }
     setHeading() { return this; }
     setDesc() { return this; }
+    addDropdown(cb: (field: unknown) => void) {
+      cb({ selectEl: { empty: jest.fn() }, addOption() { return this; },
+        setValue() { return this; }, onChange() { return this; } });
+      return this;
+    }
     addText(cb: (field: unknown) => void) {
       cb({ inputEl: { setAttr: jest.fn() }, setPlaceholder() { return this; },
         setValue() { return this; }, onChange() { return this; } });
@@ -74,6 +79,8 @@ describe('Remote settings entry points', () => {
     const { actions } = display();
     actions.get('Codex')!();
     expect(mockLabels).toContain('Codex model ID');
+    expect(mockLabels).toContain('Reasoning effort');
+    expect(mockButtons.has('Refresh models')).toBe(true);
     expect(mockButtons.has('Save model')).toBe(true);
   });
 
@@ -82,6 +89,8 @@ describe('Remote settings entry points', () => {
     expect(labels.some(label => label.includes('Mobile Review'))).toBe(true);
     actions.get('Configure Codex')!();
     expect(mockLabels).toContain('Codex model ID');
+    expect(mockLabels).toContain('Reasoning effort');
+    expect(mockButtons.has('Refresh models')).toBe(true);
     expect(mockButtons.has('Save model')).toBe(true);
   });
 
@@ -96,6 +105,8 @@ describe('Remote settings entry points', () => {
     actions.get('Codex')!();
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(mockLabels).toContain('Codex model ID');
+    expect(mockLabels).toContain('Reasoning effort');
+    expect(mockButtons.has('Refresh models')).toBe(true);
     expect(mockButtons.has('Save model')).toBe(true);
   });
 });

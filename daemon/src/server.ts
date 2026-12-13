@@ -13,7 +13,9 @@ import type { Server } from 'http';
 import { type WebSocket, WebSocketServer } from 'ws';
 
 import { authorizeClient } from './config';
+import { getCodexCatalog } from './catalog';
 import { ProviderRegistry } from '../../src/core/providers/ProviderRegistry';
+import { CodexModelDiscoveryService } from '../../src/providers/codex/runtime/CodexModelDiscoveryService';
 import type { ProviderId } from '../../src/core/providers/types';
 import type { ChatRuntime } from '../../src/core/runtime/ChatRuntime';
 import type { ChatTurnMetadata } from '../../src/core/runtime/types';
@@ -280,6 +282,20 @@ export class PocketCodexServer {
           vaultPath: this.options.vaultPath,
           runtimes: this.hosts.size,
         };
+      case 'codex.catalog': {
+        const options = params == null ? {} : params as { refresh?: unknown };
+        if (typeof options !== 'object'
+          || Object.keys(options).some(key => key !== 'refresh')
+          || (options.refresh !== undefined && typeof options.refresh !== 'boolean')) {
+          throw new Error('Invalid Codex catalog request');
+        }
+        return getCodexCatalog(
+          this.options.settings,
+          options?.refresh === true
+            ? () => new CodexModelDiscoveryService(this.options.plugin).discoverModels(AbortSignal.timeout(15000))
+            : undefined,
+        );
+      }
       default:
         throw new Error(`Unknown RPC method: ${method}`);
     }

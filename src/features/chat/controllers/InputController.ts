@@ -103,6 +103,7 @@ export interface InputControllerDeps {
   generateId: () => string;
   resetInputHeight: () => void;
   getAuxiliaryModel?: () => string | null;
+  getReasoningEffort?: () => string | null;
   getAgentService?: () => ChatRuntime | null;
   getSubagentManager: () => SubagentManager;
   /** Tab-level provider fallback for blank tabs (derived from draft model). */
@@ -431,9 +432,11 @@ export class InputController {
       // This prevents duplication when rebuilding context for new sessions
       const previousMessages = state.messages.slice(0, -2);
       const selectedModel = this.getAuxiliaryModel();
-      const queryOptions: ChatRuntimeQueryOptions | undefined = selectedModel
-        ? { model: selectedModel }
-        : undefined;
+      const reasoningEffort = this.deps.getReasoningEffort?.()?.trim();
+      const queryOptions: ChatRuntimeQueryOptions = {
+        ...(selectedModel ? { model: selectedModel } : {}),
+        ...(reasoningEffort ? { reasoningEffort } : {}),
+      };
       for await (const chunk of agentService.query(preparedTurn, previousMessages, queryOptions)) {
         if (state.streamGeneration !== streamGeneration) {
           wasInvalidated = true;

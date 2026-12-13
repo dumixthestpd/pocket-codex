@@ -2314,6 +2314,23 @@ describe('InputController - Message Queue', () => {
       const prepareTurnCall = ((deps as any).mockAgentService.prepareTurn as jest.Mock).mock.calls[0];
       expect(prepareTurnCall[0].externalContextPaths).toEqual(externalPaths);
     });
+
+    it('passes the selected reasoning effort through query options', async () => {
+      deps = createSendableDeps({ getReasoningEffort: () => 'high' });
+      ((deps as any).mockAgentService.query as jest.Mock).mockReturnValue(
+        createMockStream([{ type: 'done' }]),
+      );
+      const inputEl = deps.getInputEl();
+      inputEl.value = 'test message';
+
+      await new InputController(deps).sendMessage();
+
+      expect((deps as any).mockAgentService.query).toHaveBeenCalledWith(
+        expect.any(Object),
+        expect.any(Array),
+        expect.objectContaining({ reasoningEffort: 'high' }),
+      );
+    });
   });
 
   describe('Editor context', () => {

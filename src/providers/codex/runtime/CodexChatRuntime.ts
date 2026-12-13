@@ -501,9 +501,12 @@ export class CodexChatRuntime implements ChatRuntime {
         this.registerActiveInputBundle(turnInputBundle);
 
         // Start turn
-        const selectedEffort = typeof providerSettings.effortLevel === 'string'
-          ? providerSettings.effortLevel.trim()
-          : '';
+        const requestedEffort = queryOptions?.reasoningEffort;
+        const selectedEffort = typeof requestedEffort === 'string' && requestedEffort.trim()
+          ? requestedEffort.trim()
+          : typeof providerSettings.effortLevel === 'string'
+            ? providerSettings.effortLevel.trim()
+            : '';
         const effort = selectedEffort || 'medium';
         const resolvedModel = model;
         const isPlanMode = providerSettings.permissionMode === 'plan';
