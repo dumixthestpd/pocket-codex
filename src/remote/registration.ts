@@ -139,7 +139,7 @@ class RemoteConversationHistoryService implements ProviderConversationHistorySer
 class RemoteTitleGenerationService implements TitleGenerationService {
   private cancelled = false;
 
-  constructor(private readonly providerId: ProviderId) {}
+  constructor(private readonly providerId: ProviderId, private readonly useLocalTitle: boolean) {}
 
   async generateTitle(
     conversationId: string,
@@ -147,6 +147,11 @@ class RemoteTitleGenerationService implements TitleGenerationService {
     callback: TitleGenerationCallback,
   ): Promise<void> {
     this.cancelled = false;
+    if (this.useLocalTitle) {
+      const title = Array.from(userMessage.trim().replace(/\s+/g, ' ')).slice(0, 48).join('');
+      await callback(conversationId, { success: true, title: title || 'New chat' });
+      return;
+    }
     try {
       const result = await sharedClient.rpc<TitleGenerateResult>('aux.generateTitle', {
         providerId: this.providerId,
@@ -322,7 +327,9 @@ export function registerRemoteProviders(plugin: PocketCodexPlugin): void {
       settingsReconciler: spec.settingsReconciler,
       settingsStorage: REMOTE_SETTINGS_STORAGE,
       createRuntime: () => createRemoteRuntime(spec.providerId, spec.capabilities),
-      createTitleGenerationService: () => new RemoteTitleGenerationService(spec.providerId),
+      createTitleGenerationService: host => new RemoteTitleGenerationService(
+        spec.providerId, !host.settings.titleGenerationModel,
+      ),
       createInstructionRefineService: () => new RemoteInstructionRefineService(),
       createInlineEditService: () => new RemoteInlineEditService(),
       historyService: new RemoteConversationHistoryService(spec.providerId),

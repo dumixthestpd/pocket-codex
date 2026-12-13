@@ -198,6 +198,22 @@ describe('ModelSelector', () => {
     selector = new ModelSelector(parentEl, callbacks);
   });
 
+  it('offers models without hover on mobile', () => {
+    const previous = Platform.isDesktopApp;
+    Object.assign(Platform, { isDesktopApp: false });
+    try {
+      const parent = createMockEl();
+      new ModelSelector(parent, callbacks);
+      const picker = parent.querySelector('.pocket-codex-mobile-model');
+      expect(picker.value).toBe('sonnet');
+      picker.value = 'haiku';
+      picker.dispatchEvent('change');
+      expect(callbacks.onModelChange).toHaveBeenCalledWith('haiku');
+    } finally {
+      Object.assign(Platform, { isDesktopApp: previous });
+    }
+  });
+
   it('should create a container with model-selector class', () => {
     const container = parentEl.querySelector('.pocket-codex-model-selector');
     expect(container).not.toBeNull();

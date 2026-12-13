@@ -34,6 +34,7 @@ describe('mobile Codex settings', () => {
     expect(ProviderRegistry.isEnabled('claude', settings)).toBe(true);
     configureMobileCodex(settings, 'gpt-test');
     expect(ProviderRegistry.getEnabledProviderIds(settings)).toEqual(['codex']);
+    expect(ProviderRegistry.resolveTitleGenerationProviderId(settings)).toBe('codex');
     ProviderRegistry.setEnabled('claude', settings, true);
     expect(ProviderRegistry.isEnabled('claude', settings)).toBe(true);
     configureMobileCodex(settings, 'gpt-other');

@@ -79,6 +79,7 @@ export class ModelSelector {
     this.callbacks = callbacks;
     this.container = parentEl.createDiv({ cls: 'pocket-codex-model-selector' });
     this.render();
+    if (Platform?.isDesktopApp === false) return;
     // The dropdown opens on hover (CSS) and its options are built once. Rebuild
     // them on hover so an async-populated model catalog (models read live from
     // the provider CLI after startup) appears without needing a manual model
@@ -101,6 +102,10 @@ export class ModelSelector {
   private render() {
     this.container.empty();
 
+    if (Platform?.isDesktopApp === false) {
+      this.renderOptions();
+      return;
+    }
     this.buttonEl = this.container.createDiv({ cls: 'pocket-codex-model-btn' });
     this.updateDisplay();
 
@@ -109,6 +114,10 @@ export class ModelSelector {
   }
 
   updateDisplay() {
+    if (Platform?.isDesktopApp === false) {
+      this.renderOptions();
+      return;
+    }
     if (!this.buttonEl) return;
     const currentModel = this.callbacks.getSettings().model;
     const models = this.getAvailableModels();
@@ -133,6 +142,32 @@ export class ModelSelector {
   }
 
   renderOptions() {
+    if (Platform?.isDesktopApp === false) {
+      this.container.empty();
+      const picker = this.container.createEl('select', {
+        cls: 'pocket-codex-mobile-model', attr: { 'aria-label': 'Chat model' },
+      });
+      const models = this.getAvailableModels();
+      const current = this.callbacks.getSettings().model;
+      if (!models.some(m => m.value === current)) {
+        picker.createEl('option', { text: current || 'Choose a model', attr: { value: current } });
+      }
+      for (const model of models) {
+        picker.createEl('option', { text: model.label, attr: { value: model.value } });
+      }
+      picker.value = current;
+      picker.addEventListener('change', () => {
+        const value = picker.value;
+        runToolbarAction(async () => {
+          try {
+            await this.callbacks.onModelChange(value);
+          } finally {
+            this.updateDisplay();
+          }
+        }, 'Failed to change model');
+      });
+      return;
+    }
     if (!this.dropdownEl) return;
     this.dropdownEl.empty();
 

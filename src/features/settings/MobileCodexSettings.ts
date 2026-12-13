@@ -113,7 +113,8 @@ export function renderMobileCodexSettings(container: HTMLElement, plugin: Featur
   let picker: DropdownComponent;
   let levels: DropdownComponent;
   let manual: TextComponent;
-  let busy = false;
+  let pending: Promise<void> | undefined;
+  let action = 0;
 
   const fillEfforts = () => {
     const { choices, fallback } = reasoning(plugin.settings, model);
@@ -135,12 +136,17 @@ export function renderMobileCodexSettings(container: HTMLElement, plugin: Featur
 
   new Setting(container).setName('Use Codex on this device').setHeading();
   const remote = new Setting(container).setName('Mac models');
-  const refresh = async () => {
-    if (busy) return;
-    busy = true;
+  const loadModels = async () => {
     remote.setDesc('Loading models from the paired Mac…');
     try {
-      const models = await fetchRemoteCatalog();
+      const models = await fetchRemoteCatalog().catch(async (error: unknown) => {
+        if (error instanceof Error && /unknown rpc|not paired|not configured|protocol version/i.test(error.message)) {
+          throw error;
+        }
+        remote.setDesc('Could not load models. Retrying once…');
+        await new Promise(resolve => window.setTimeout(resolve, 800));
+        return fetchRemoteCatalog();
+      });
       await plugin.mutateSettings(current => storeRemoteModels(current, models));
       fillModels();
       plugin.getAllViews().forEach(view => view.refreshModelSelector());
@@ -149,9 +155,18 @@ export function renderMobileCodexSettings(container: HTMLElement, plugin: Featur
       remote.setDesc(error instanceof Error && /unknown rpc/i.test(error.message)
         ? 'Update the Mac daemon for model sync and remote effort control.'
         : 'Mac model list unavailable. Saved choices remain available. Check the connection and retry.');
-    } finally {
-      busy = false;
     }
+  };
+  const refresh = () => {
+    pending ??= loadModels().finally(() => { pending = undefined; });
+    return pending;
+  };
+  const waitForModel = async (request: number) => {
+    if (!model && pending) {
+      remote.setDesc('Waiting for the Mac to choose a default model…');
+      await pending;
+    }
+    return request === action;
   };
   remote.addDropdown(dropdown => {
     picker = dropdown;
@@ -180,7 +195,8 @@ export function renderMobileCodexSettings(container: HTMLElement, plugin: Featur
   fillModels();
   if (!Platform.isDesktopApp) void refresh();
   modelSetting.addButton(button => {
-    button.setButtonText('Save model').onClick(() => {
+    button.setButtonText('Save model').onClick(async () => {
+      if (!await waitForModel(++action)) return;
       void plugin.mutateSettings(current => {
         configureMobileCodex(current, model, effort);
       }).then(() => {
@@ -199,7 +215,9 @@ export function renderMobileCodexSettings(container: HTMLElement, plugin: Featur
     .addToggle(toggle => {
       enableToggle = toggle;
       toggle.setValue(codexEnabled).onChange(async enabled => {
+        const request = ++action;
         if (enabled) {
+          if (!await waitForModel(request)) return;
           if (!model.trim()) {
             toggle.setValue(false);
             new Notice('Enter a Codex model ID or choose a model discovered by Codex.');
