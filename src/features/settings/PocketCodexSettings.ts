@@ -1,6 +1,7 @@
 import type { App, Plugin, SettingDefinitionItem } from 'obsidian';
 import { Notice, Platform, PluginSettingTab, Setting } from 'obsidian';
 
+import { version as buildVersion } from '../../../manifest.json';
 import {
   getHiddenProviderCommands,
   normalizeHiddenCommandList,
@@ -142,10 +143,17 @@ export class PocketCodexSettingTab extends PluginSettingTab {
       this.activeTab = 'general';
     }
 
+    containerEl.createEl('small', { text: 'Mobile Review · ' + buildVersion });
     const tabBar = containerEl.createDiv({ cls: 'pocket-codex-settings-tabs' });
     const tabButtons = new Map<SettingsTabId, HTMLButtonElement>();
     const tabContents = new Map<SettingsTabId, HTMLDivElement>();
     const renderedProviderTabs = new Set<ProviderId>();
+
+    const showCodexControls = (content: HTMLElement): void => {
+      content.empty();
+      renderMobileCodexSettings(content, this.plugin);
+      renderReviewPreferences(content, this.plugin);
+    };
 
     const renderProviderTab = async (providerId: ProviderId): Promise<void> => {
       if (renderedProviderTabs.has(providerId)) {
@@ -158,9 +166,8 @@ export class PocketCodexSettingTab extends PluginSettingTab {
         return;
       }
       content.empty();
-      if (Platform.isMobile && providerId === 'codex') {
-        renderMobileCodexSettings(content, this.plugin);
-        renderReviewPreferences(content, this.plugin);
+      if (!Platform.isDesktopApp && providerId === 'codex') {
+        showCodexControls(content);
         return;
       }
       content.createDiv({
@@ -182,7 +189,14 @@ export class PocketCodexSettingTab extends PluginSettingTab {
         content.empty();
         const renderer = ProviderWorkspaceRegistry.getSettingsTabRenderer(providerId);
         if (!renderer) {
-          content.createDiv({ text: 'Provider settings are unavailable.' });
+          if (providerId === 'codex') {
+            showCodexControls(content);
+          } else {
+            content.createDiv({
+              text: 'Configure ' + ProviderRegistry.getProviderDisplayName(providerId) +
+                ' on the host. For Codex, open General → Configure Codex.',
+            });
+          }
           return;
         }
         renderer.render(content, {
@@ -204,6 +218,10 @@ export class PocketCodexSettingTab extends PluginSettingTab {
         });
       } catch (error) {
         if (displayGeneration !== this.displayGeneration) {
+          return;
+        }
+        if (providerId === 'codex') {
+          showCodexControls(content);
           return;
         }
         renderedProviderTabs.delete(providerId);
@@ -244,7 +262,13 @@ export class PocketCodexSettingTab extends PluginSettingTab {
       tabContents.set(id, content);
     }
 
-    this.renderGeneralTab(tabContents.get('general')!);
+    const general = tabContents.get('general')!;
+    const shortcut = general.createEl('button', { text: 'Configure Codex' });
+    const portable = general.createDiv();
+    shortcut.addEventListener('click', () => {
+      showCodexControls(portable);
+    });
+    this.renderGeneralTab(general);
 
     if (this.activeTab !== 'general') {
       void renderProviderTab(this.activeTab);

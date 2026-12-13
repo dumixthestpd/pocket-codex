@@ -5,7 +5,7 @@ Community fork of [Pocket Codex](https://github.com/kvarnelis/pocket-codex) base
 ## Review a selection on a mobile device
 
 1. Install the [latest release](https://github.com/dumixthestpd/pocket-codex/releases/latest) via BRAT using `dumixthestpd/pocket-codex`. Keep the paired desktop daemon running on your trusted private network.
-2. In Pocket Codex settings choose Codex, enter a model ID supported by your host and select **Save model**. Start a new chat and check the model. Existing chats keep their original provider.
+2. In Pocket Codex settings check for the **Mobile Review** build label. Open **General → Configure Codex** or the **Codex** tab, enter a model ID supported by your host and select **Save model**. Start a new chat and check the model. Existing chats keep their original provider.
 3. Select text in a Markdown note. Run **Pocket Codex: Review selection in chat** from the command palette or mobile toolbar. The draft includes the note path and live selection. Add your instructions at the end and send. The normal chat context settings still apply.
 4. To check a paper, include a Zotero item or PDF link and a page number. The host needs access to the library and an appropriate reader. Ask the agent to state what it could verify. No library credentials travel with the model preference.
 5. Stay in the same chat. A correctly formatted proposal opens a local preview. Edit the proposed text and **Accept**, **Reject**, or enter feedback and tap **Request changes** to prepare a follow-up in the same chat. Only Accept applies the local replacement. A changed or closed note requires a fresh selection. Interrupted or unformatted replies stay in chat.
